@@ -1,10 +1,10 @@
-# Agente conversacional de reputación hotelera
+# Chat con LLM para analizar la reputación de hoteles
 
 Chat que pregunta qué hotel o destino canario quieres analizar, en qué periodo y sobre qué aspecto, y devuelve un análisis con recomendaciones a partir de opiniones de TripAdvisor.
 
-Lo desarrollé en octubre de 2025 como prueba técnica para un proceso de selección, con n8n y Google Gemini.
+Lo desarrollé en octubre de 2025 como prueba técnica para un proceso de selección, con n8n y un LLM (modelo de lenguaje), Google Gemini.
 
-**[▶ Ver el agente funcionando (vídeo, 3 min, sin sonido)](./demo-agente-hoteles.mp4)**
+**[▶ Ver el chat funcionando (vídeo, 3 min, sin sonido)](./demo-agente-hoteles.mp4)**
 
 ## Estado
 
@@ -34,14 +34,14 @@ flowchart LR
     A --> R
 ```
 
-El código extrae los datos y calcula las métricas, y el modelo solo redacta. Así los porcentajes no dependen de lo que genere la IA.
+El código extrae los datos y calcula las métricas, y el LLM solo redacta. Así los porcentajes no dependen de lo que genere la IA.
 
 El detalle de cada paso está en [ARQUITECTURA_SISTEMA.md](./ARQUITECTURA_SISTEMA.md).
 
 ## Tecnologías
 
-- **Orquestación:** n8n (webhook, nodos de código en JavaScript, agentes de IA)
-- **Modelo:** Google Gemini
+- **Orquestación:** n8n (webhook, nodos de código en JavaScript, nodos de IA)
+- **LLM:** Google Gemini
 - **Estado de la conversación:** Google Sheets
 - **Interfaz:** HTML, CSS y JavaScript, sin dependencias
 
@@ -57,7 +57,7 @@ Abre `http://localhost:8000`. El panel «Casos de Prueba» contiene cinco conver
 
 ## Limitaciones y mejoras
 
-- **Filtrado de opiniones:** en el vídeo, el agente avisa de que las opiniones recibidas no hablan de la comida del hotel pedido. Si no hay suficientes opiniones relevantes, el flujo debería decirlo antes de llamar al modelo.
+- **Filtrado de opiniones:** en el vídeo, el LLM avisa de que las opiniones recibidas no hablan de la comida del hotel pedido. Si no hay suficientes opiniones relevantes, el flujo debería decirlo antes de llamar al LLM.
 - **Seguridad de la interfaz:** los mensajes se insertan con `innerHTML`. Habría que usar `textContent` para evitar inyección de código (XSS).
 - **Copia del flujo:** exportar el flujo de n8n al repositorio desde el principio habría evitado perderlo.
 - **Persistencia:** Google Sheets sirve para un prototipo. Para más usuarios, pasaría las sesiones a PostgreSQL.
