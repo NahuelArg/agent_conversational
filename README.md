@@ -1,24 +1,67 @@
-# Análisis de Reputación - MMI Analytics
+# Agente conversacional de reputación hotelera
 
-Proyecto web para analizar la reputación de hoteles y destinos turísticos canarios usando datos de TripAdvisor. Permite simular conversaciones, ejecutar casos de prueba y obtener respuestas automáticas sobre aspectos como comida, comparación y manejo de errores.
+Chat que pregunta qué hotel o destino canario quieres analizar, en qué periodo y sobre qué aspecto, y devuelve un análisis con recomendaciones a partir de opiniones de TripAdvisor.
 
-## Estado del Proyecto
-🚧 En desarrollo. Funcionalidad principal de chat y pruebas automáticas implementada.
+Lo desarrollé en octubre de 2025 como prueba técnica para un proceso de selección, con n8n y Google Gemini.
 
-## Instalación
-1. Clona el repositorio.
-2. Abre `index.html` en tu navegador(ej: python3 -m http.server 8000)
+**[▶ Ver el agente funcionando (vídeo, 3 min, sin sonido)](./demo-agente-hoteles.mp4)**
 
-_No requiere instalación de dependencias adicionales._
+## Estado
 
-## Uso
-- Interactúa con el asistente escribiendo mensajes o usando las opciones rápidas.
-- Ejecuta casos de prueba desde el panel "Casos de Prueba".
-- Reinicia la sesión con el botón "Reset".
+Proyecto terminado y archivado. El flujo de n8n estaba en una cuenta de prueba que ya no existe y no está en este repositorio. Por eso la interfaz se abre, pero el chat responde con un error de conexión. El vídeo muestra cómo funcionaba.
+
+## Qué hace
+
+- Guía la conversación hasta reunir los cuatro datos que necesita: tipo, nombre, periodo y aspecto.
+- Acepta todos los datos en un solo mensaje, por ejemplo: «quiero analizar el hotel botánico la comida el último mes».
+- Orienta al usuario cuando la consulta es ambigua.
+- Calcula el porcentaje de opiniones positivas, neutras y negativas.
+- Redacta un resumen con aspectos positivos, críticas y recomendaciones.
+
+## Cómo funciona
+
+```mermaid
+flowchart LR
+    U[Interfaz web] -- POST: session_id + mensaje --> W[Webhook de n8n]
+    W --> X[Código: extraer parámetros]
+    X <--> S[(Google Sheets:<br/>estado de la sesión)]
+    X --> D{¿Datos completos?}
+    D -- No --> C[Gemini: conversación]
+    D -- Sí --> T[API de opiniones]
+    T --> F[Código: filtrar y calcular métricas]
+    F --> A[Gemini: análisis]
+    C --> R[Respuesta al chat]
+    A --> R
+```
+
+El código extrae los datos y calcula las métricas, y el modelo solo redacta. Así los porcentajes no dependen de lo que genere la IA.
+
+El detalle de cada paso está en [ARQUITECTURA_SISTEMA.md](./ARQUITECTURA_SISTEMA.md).
 
 ## Tecnologías
-- HTML5, CSS3, JavaScript (Vanilla)
-- Webhook externo para procesamiento de mensajes
+
+- **Orquestación:** n8n (webhook, nodos de código en JavaScript, agentes de IA)
+- **Modelo:** Google Gemini
+- **Estado de la conversación:** Google Sheets
+- **Interfaz:** HTML, CSS y JavaScript, sin dependencias
+
+## Ver la interfaz en local
+
+```bash
+git clone https://github.com/NahuelArg/agent_conversational.git
+cd agent_conversational
+python3 -m http.server 8000
+```
+
+Abre `http://localhost:8000`. El panel «Casos de Prueba» contiene cinco conversaciones automáticas: hotel concreto, destino, comparación, consulta ambigua y datos insuficientes. Para que respondan hace falta un flujo de n8n propio y poner su dirección en `WEBHOOK_URL`, dentro de `index.html`.
+
+## Limitaciones y mejoras
+
+- **Filtrado de opiniones:** en el vídeo, el agente avisa de que las opiniones recibidas no hablan de la comida del hotel pedido. Si no hay suficientes opiniones relevantes, el flujo debería decirlo antes de llamar al modelo.
+- **Seguridad de la interfaz:** los mensajes se insertan con `innerHTML`. Habría que usar `textContent` para evitar inyección de código (XSS).
+- **Copia del flujo:** exportar el flujo de n8n al repositorio desde el principio habría evitado perderlo.
+- **Persistencia:** Google Sheets sirve para un prototipo. Para más usuarios, pasaría las sesiones a PostgreSQL.
 
 ## Licencia
+
 MIT
